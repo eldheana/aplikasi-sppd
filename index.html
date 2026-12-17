@@ -452,7 +452,6 @@
 </div>
 
 <script>
-  // === WAJIB GANTI DENGAN URL WEB APP APPS SCRIPT ANDA (BERAKHIRAN /exec) ===
   const API_URL = 'https://script.google.com/macros/s/AKfycbxqb-b577LRpJBArpoodCVFsEkti4gO4pgBGyw__uV6mIo9ZjsKsDiiK5UkXiC0XMEZ/exec';
 
   let daftarPegawai = [];
@@ -464,7 +463,7 @@
 
     const statusEl = document.getElementById('statusPegawai');
 
-    if (!API_URL || API_URL.includes('https://script.google.com/macros/s/AKfycbxqb-b577LRpJBArpoodCVFsEkti4gO4pgBGyw__uV6mIo9ZjsKsDiiK5UkXiC0XMEZ/exec')) {
+    if (!API_URL || API_URL.includes('TEMPEL_URL')) {
       statusEl.innerHTML = '⚠️ <b>API_URL belum diisi!</b> Tempelkan URL Web App Apps Script Anda (berakhiran <code>/exec</code>) di dalam kode <code>index.html</code>.';
       tambahPelaksana();
       tambahPelaksana();
