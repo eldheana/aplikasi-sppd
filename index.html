@@ -1,45 +1,307 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <style>
-    body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    .card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 20px; }
-    .card-header { background-color: #1e3a8a; color: white; font-weight: 600; border-radius: 12px 12px 0 0 !important; }
-    .section-title { font-size: 0.95rem; font-weight: 700; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 14px; margin-top: 14px; }
-    .pelaksana-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
-    #loadingOverlay { display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.88); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi SPT, SPPD & LPD — SMPN 4 Wewewa Tengah</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --soft-blue: #eff6ff;
+      --soft-blue-border: #bfdbfe;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      padding: 24px 12px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin: 22px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-title:first-child { margin-top: 0; }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-pegawai { grid-template-columns: 2fr 1.5fr 1.5fr 1.2fr; }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4, .grid-pegawai {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    input[readonly] {
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    .preview-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      color: #475569;
+    }
+
+    .highlight-box {
+      background: var(--soft-blue);
+      border: 1px solid var(--soft-blue-border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .pelaksana-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .pelaksana-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.99); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+      padding: 13px;
+      font-size: 1rem;
+      margin-top: 18px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 5px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-outline:hover { background: var(--soft-blue); }
+
+    .btn-danger-sm {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .btn-pdf { background: #dc2626; color: #fff; }
+    .btn-excel { background: #16a34a; color: #fff; }
+
+    .alert {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .alert-success {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+    }
+    .alert-error {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .status-bar {
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+    .status-ok {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    #loadingOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.88);
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
 
 <div id="loadingOverlay">
-  <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
-  <h5 class="mt-3 text-dark">Menyiapkan SPT, SPPD & LPD Siap Print...</h5>
+  <div class="spinner"></div>
+  <h3 style="color:#1e293b;">Menyiapkan SPT, SPPD & LPD Siap Print...</h3>
 </div>
 
-<div class="container py-4" style="max-width: 920px;">
+<div class="container">
   <div class="card">
-    <div class="card-header py-3 d-flex justify-content-between align-items-center">
-      <span>📄 Aplikasi SPT, SPPD & LPD — SMPN 4 Wewewa Tengah</span>
-      <span class="badge bg-light text-primary">Versi Sederhana</span>
+    <div class="card-header">
+      <h1>📄 Aplikasi SPT, SPPD & LPD — SMPN 4 Wewewa Tengah</h1>
+      <span class="badge">Versi Web GitHub</span>
     </div>
-    <div class="card-body p-4">
+
+    <div class="card-body">
+      <div id="statusPegawai" class="status-bar">⏳ Menghubungkan ke database Spreadsheet (DATA_PEGAWAI)...</div>
+
       <form id="perjadinForm" onsubmit="submitForm(event)">
         
-        <!-- 1. NOMOR SURAT & BULAN ROMAWI -->
+        <!-- 1. NOMOR SURAT -->
         <div class="section-title">1. Nomor Surat (Otomatis Sesuai Bulan)</div>
-        <div class="row g-3 mb-2">
-          <div class="col-md-3">
-            <label class="form-label small fw-bold">No. Urut SPT</label>
-            <input type="text" class="form-control" name="noUrutSpt" id="noUrutSpt" value="018" oninput="updatePreviewNomor()" required>
+        <div class="grid grid-4">
+          <div>
+            <label>No. Urut SPT</label>
+            <input type="text" name="noUrutSpt" id="noUrutSpt" value="018" oninput="updatePreviewNomor()" required>
           </div>
-          <div class="col-md-3">
-            <label class="form-label small fw-bold">No. Urut SPPD</label>
-            <input type="text" class="form-control" name="noUrutSppd" id="noUrutSppd" value="023" oninput="updatePreviewNomor()" required>
+          <div>
+            <label>No. Urut SPPD</label>
+            <input type="text" name="noUrutSppd" id="noUrutSppd" value="023" oninput="updatePreviewNomor()" required>
           </div>
-          <div class="col-md-3">
-            <label class="form-label small fw-bold">Bulan (Romawi)</label>
-            <select class="form-select" name="bulanRomawi" id="bulanRomawi" onchange="updatePreviewNomor()">
+          <div>
+            <label>Bulan (Romawi)</label>
+            <select name="bulanRomawi" id="bulanRomawi" onchange="updatePreviewNomor()">
               <option value="I">I - Januari</option>
               <option value="II">II - Februari</option>
               <option value="III">III - Maret</option>
@@ -54,165 +316,187 @@
               <option value="XII">XII - Desember</option>
             </select>
           </div>
-          <div class="col-md-3">
-            <label class="form-label small fw-bold">Tahun</label>
-            <input type="number" class="form-control" name="tahunSurat" id="tahunSurat" value="2026" oninput="updatePreviewNomor()" required>
-          </div>
-          <div class="col-12">
-            <div class="small text-muted bg-light p-2 rounded border">
-              <b>Preview SPT:</b> <span id="prevSpt"></span><br>
-              <b>Preview SPPD:</b> <span id="prevSppd"></span>
-            </div>
+          <div>
+            <label>Tahun</label>
+            <input type="number" name="tahunSurat" id="tahunSurat" value="2026" oninput="updatePreviewNomor()" required>
           </div>
         </div>
+        <div class="preview-box">
+          <b>Preview SPT:</b> <span id="prevSpt">-</span><br>
+          <b>Preview SPPD:</b> <span id="prevSppd">-</span>
+        </div>
 
-        <!-- 2. PENERIMA TUGAS (DROPDOWN DARI DATA_PEGAWAI) -->
-        <div class="section-title d-flex justify-content-between align-items-center">
+        <!-- 2. PENERIMA TUGAS -->
+        <div class="section-title">
           <span>2. Penerima Tugas / Guru (Pilih dari Dropdown)</span>
-          <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="tambahPelaksana()">+ Tambah Orang</button>
+          <button type="button" class="btn btn-outline" onclick="tambahPelaksana()">+ Tambah Orang</button>
         </div>
         <div id="containerPelaksana"></div>
 
-        <!-- PILIHAN PEMEGANG SPPD (SEPERTI 22 KASEK vs 23 B BOS) -->
-        <div class="row g-3 mt-1 mb-2 p-3 rounded" style="background:#eff6ff; border:1px solid #bfdbfe;">
-          <div class="col-md-7">
-            <label class="form-label fw-bold text-primary mb-1">Siapa yang Dicetak di SPPD & LPD?</label>
-            <select class="form-select border-primary" name="pilihPemegangSppd" id="pilihPemegangSppd">
+        <div class="highlight-box grid grid-2">
+          <div>
+            <label style="color:var(--primary);">Siapa yang Dicetak di SPPD & LPD?</label>
+            <select name="pilihPemegangSppd" id="pilihPemegangSppd">
               <option value="0">Penerima Tugas ke-1 (seperti 22 KASEK)</option>
               <option value="1">Penerima Tugas ke-2 (seperti 23 B BOS)</option>
             </select>
           </div>
-          <div class="col-md-5">
-            <label class="form-label fw-bold text-primary mb-1">Tampilkan Nama Lain di Pengikut?</label>
-            <select class="form-select border-primary" name="tampilkanPengikut">
-              <option value="tidak" selected>Tidak (tulis "-"</option>
+          <div>
+            <label style="color:var(--primary);">Tampilkan Nama Lain di Pengikut?</label>
+            <select name="tampilkanPengikut">
+              <option value="tidak" selected>Tidak (tulis "-")</option>
               <option value="ya">Ya (tampilkan otomatis)</option>
             </select>
           </div>
         </div>
 
-        <!-- 3. PEJABAT PEMBERI TUGAS (KEPALA SEKOLAH) -->
+        <!-- 3. PEJABAT PEMBERI TUGAS -->
         <div class="section-title">3. Pejabat Pemberi Tugas</div>
-        <div class="row g-2 mb-2">
-          <div class="col-md-12">
-            <select class="form-select form-select-sm mb-1" id="selectKepsek" onchange="isiKepsek(this.value)">
-              <option value="">-- Default: Kepala Sekolah (atau pilih dari DATA_PEGAWAI) --</option>
-            </select>
+        <div class="grid" style="gap:8px;">
+          <select id="selectKepsek" onchange="isiKepsek(this.value)">
+            <option value="">-- Default: Kepala Sekolah (atau pilih dari DATA_PEGAWAI) --</option>
+          </select>
+          <div class="grid grid-pegawai">
+            <input type="text" id="kepsekNama" name="kepsekNama" value="Seingo Gollu, S.Pd" placeholder="Nama" required>
+            <input type="text" id="kepsekNip" name="kepsekNip" value="19680708 199702 1 003" placeholder="NIP" required>
+            <input type="text" id="kepsekPangkat" name="kepsekPangkat" value="Pembina Tk. I / IV b" placeholder="Pangkat/Gol" required>
+            <input type="text" id="kepsekJabatan" name="kepsekJabatan" value="Kepala Sekolah" placeholder="Jabatan" required>
           </div>
-          <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="kepsekNama" name="kepsekNama" value="Seingo Gollu, S.Pd" required></div>
-          <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="kepsekNip" name="kepsekNip" value="19680708 199702 1 003" required></div>
-          <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="kepsekPangkat" name="kepsekPangkat" value="Pembina Tk. I / IV b" required></div>
-          <div class="col-md-2"><input type="text" class="form-control form-control-sm" id="kepsekJabatan" name="kepsekJabatan" value="Kepala Sekolah" required></div>
         </div>
 
-        <!-- 4. RINCIAN KEGIATAN & LAMA HARI -->
+        <!-- 4. RINCIAN KEGIATAN -->
         <div class="section-title">4. Rincian Kegiatan & Lama Hari</div>
-        <div class="row g-3 mb-3">
-          <div class="col-md-6">
-            <label class="form-label small fw-bold">Tempat Tujuan</label>
-            <input type="text" class="form-control" name="tempatTujuan" value="Badan Keuangan dan Aset Daerah" required>
+        <div class="grid grid-2">
+          <div>
+            <label>Tempat Tujuan</label>
+            <input type="text" name="tempatTujuan" value="Badan Keuangan dan Aset Daerah" required>
           </div>
-          <div class="col-md-6">
-            <label class="form-label small fw-bold">Tempat Berangkat</label>
-            <input type="text" class="form-control" name="tempatBerangkat" value="SMP Negeri 4 Wewewa Tengah" required>
+          <div>
+            <label>Tempat Berangkat</label>
+            <input type="text" name="tempatBerangkat" value="SMP Negeri 4 Wewewa Tengah" required>
           </div>
-          <div class="col-md-12">
-            <label class="form-label small fw-bold">Maksud Perjalanan Dinas</label>
-            <textarea class="form-control" name="maksud" rows="2" required>Dalam Rangka Kegiatan Rekonsiliasi Kas Data Keuangan dan Aset BOSP Tahap I Tahun 2026</textarea>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-bold text-primary">Lama Hari (Otomatis Hal 2–5)</label>
-            <select class="form-select border-primary" name="jumlahHari" id="jumlahHari" onchange="updateInfoTanggal()">
+        </div>
+
+        <div style="margin-top:12px;">
+          <label>Maksud Perjalanan Dinas</label>
+          <textarea name="maksud" rows="2" required>Dalam Rangka Kegiatan Rekonsiliasi Kas Data Keuangan dan Aset BOSP Tahap I Tahun 2026</textarea>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:12px;">
+          <div>
+            <label style="color:var(--primary);">Lama Hari (Otomatis Hal 2–5)</label>
+            <select name="jumlahHari" id="jumlahHari" onchange="updateInfoTanggal()">
               <option value="1" selected>1 Hari (SPPD Hal 1–2)</option>
               <option value="2">2 Hari (SPPD Hal 1–3)</option>
               <option value="3">3 Hari (SPPD Hal 1–4)</option>
               <option value="4">4 Hari (SPPD Hal 1–5)</option>
             </select>
           </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-bold text-primary">Tanggal Berangkat</label>
-            <input type="date" class="form-control border-primary" name="tglBerangkatIso" id="tglBerangkatIso" value="2026-07-30" onchange="updateInfoTanggal()" required>
+          <div>
+            <label style="color:var(--primary);">Tanggal Berangkat</label>
+            <input type="date" name="tglBerangkatIso" id="tglBerangkatIso" value="2026-07-30" onchange="updateInfoTanggal()" required>
           </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-bold">Tanggal Kembali (Otomatis)</label>
-            <input type="text" class="form-control bg-light" id="previewTglKembali" readonly>
+          <div>
+            <label>Tanggal Kembali (Otomatis)</label>
+            <input type="text" id="previewTglKembali" readonly>
           </div>
-          <div class="col-md-3">
-            <label class="form-label small">Alat Angkut</label>
-            <select class="form-select" name="alatAngkut">
+        </div>
+
+        <div class="grid grid-4" style="margin-top:12px;">
+          <div>
+            <label>Alat Angkut</label>
+            <select name="alatAngkut">
               <option value="Sepeda Motor" selected>Sepeda Motor</option>
               <option value="Mobil / Angkutan Umum">Mobil / Angkutan Umum</option>
               <option value="Kendaraan Dinas">Kendaraan Dinas</option>
             </select>
           </div>
-          <div class="col-md-3">
-            <label class="form-label small">Sifat Tugas</label>
-            <select class="form-select" name="sifatTugas">
+          <div>
+            <label>Sifat Tugas</label>
+            <select name="sifatTugas">
               <option value="Biasa" selected>Biasa</option>
               <option value="Penting">Penting</option>
               <option value="Segera">Segera</option>
             </select>
           </div>
-          <div class="col-md-3">
-            <label class="form-label small">Mata Anggaran</label>
-            <input type="text" class="form-control" name="mataAnggaran" value="Dana BOSP" required>
+          <div>
+            <label>Mata Anggaran</label>
+            <input type="text" name="mataAnggaran" value="Dana BOSP" required>
           </div>
-          <div class="col-md-3">
-            <label class="form-label small">Dikeluarkan di</label>
-            <input type="text" class="form-control" name="tempatTerbit" value="Wee Patando" required>
-          </div>
-          <div class="col-md-12">
-            <label class="form-label small fw-bold">Hasil Kegiatan (Sheet LPD)</label>
-            <input type="text" class="form-control" name="hasilKegiatan" value="Pelaksanaan berlangsung aman, lancar dan tanpa kendala." required>
+          <div>
+            <label>Dikeluarkan di</label>
+            <input type="text" name="tempatTerbit" value="Wee Patando" required>
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
-          💾 Simpan & Buat File Siap Print
-        </button>
+        <div style="margin-top:12px;">
+          <label>Hasil Kegiatan (Sheet LPD)</label>
+          <input type="text" name="hasilKegiatan" value="Pelaksanaan berlangsung aman, lancar dan tanpa kendala." required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">💾 Simpan & Buat File Siap Print</button>
       </form>
 
-      <!-- HASIL CETAK -->
-      <div id="resultBox" class="alert alert-success mt-4 d-none">
-        <h5 class="alert-heading">✅ Dokumen Berhasil Dibuat!</h5>
-        <p id="infoHalaman" class="mb-3"></p>
-        <div class="d-flex gap-2 flex-wrap">
-          <a id="btnPdf" href="#" target="_blank" class="btn btn-danger fw-bold">🖨️ Buka PDF Siap Print</a>
-          <a id="btnExcel" href="#" target="_blank" class="btn btn-success fw-bold">📊 Download Excel Bersih (.xlsx)</a>
+      <div id="resultBox" class="alert alert-success">
+        <h3 style="margin-bottom:6px;">✅ Dokumen Berhasil Dibuat!</h3>
+        <p id="infoHalaman" style="margin-bottom:12px;"></p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a id="btnPdf" href="#" target="_blank" class="btn btn-pdf">🖨️ Buka PDF Siap Print</a>
+          <a id="btnExcel" href="#" target="_blank" class="btn btn-excel">📊 Download Excel Bersih (.xlsx)</a>
         </div>
       </div>
 
+      <div id="errorBox" class="alert alert-error"></div>
     </div>
   </div>
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbxqb-b577LRpJBArpoodCVFsEkti4gO4pgBGyw__uV6mIo9ZjsKsDiiK5UkXiC0XMEZ/exec';
+  // === WAJIB GANTI DENGAN URL WEB APP APPS SCRIPT ANDA (BERAKHIRAN /exec) ===
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxqb-b577LRpJBArpoodCVFsEkti4gO4pgBGyw__uV6mIo9ZjsKsDiiK5UkXiC0XMEZ/exec';
+
   let daftarPegawai = [];
   let jumlahSlot = 0;
 
   window.onload = function() {
-  updatePreviewNomor();
-  updateInfoTanggal();
+    updatePreviewNomor();
+    updateInfoTanggal();
 
-  fetch(API_URL + '?action=getPegawai')
-    .then(res => res.json())
-    .then(json => {
-      if (json.status === 'success') {
-        daftarPegawai = json.data;
-        const selKepsek = document.getElementById('selectKepsek');
-        daftarPegawai.forEach((p, idx) => {
-          const opt = document.createElement('option');
-          opt.value = idx;
-          opt.textContent = p.nama + ' (' + p.jabatan + ')';
-          selKepsek.appendChild(opt);
-        });
+    const statusEl = document.getElementById('statusPegawai');
+
+    if (!API_URL || API_URL.includes('https://script.google.com/macros/s/AKfycbxqb-b577LRpJBArpoodCVFsEkti4gO4pgBGyw__uV6mIo9ZjsKsDiiK5UkXiC0XMEZ/exec')) {
+      statusEl.innerHTML = '⚠️ <b>API_URL belum diisi!</b> Tempelkan URL Web App Apps Script Anda (berakhiran <code>/exec</code>) di dalam kode <code>index.html</code>.';
+      tambahPelaksana();
+      tambahPelaksana();
+      return;
+    }
+
+    fetch(API_URL + '?action=getPegawai')
+      .then(res => res.json())
+      .then(json => {
+        if (json.status === 'success' && Array.isArray(json.data)) {
+          daftarPegawai = json.data;
+          const selKepsek = document.getElementById('selectKepsek');
+          daftarPegawai.forEach((p, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = p.nama + ' (' + p.jabatan + ')';
+            selKepsek.appendChild(opt);
+          });
+          statusEl.className = 'status-bar status-ok';
+          statusEl.innerHTML = `✅ Terhubung ke Spreadsheet! <b>${daftarPegawai.length}</b> data pegawai berhasil dimuat.`;
+        } else {
+          statusEl.innerHTML = '⚠️ Gagal membaca DATA_PEGAWAI. Pastikan sheet bernama <b>DATA_PEGAWAI</b> ada dan sudah diisi.';
+        }
         tambahPelaksana();
         tambahPelaksana();
-      }
-    })
-    .catch(err => alert('Gagal memuat daftar pegawai: ' + err.message));
-};
+      })
+      .catch(err => {
+        statusEl.innerHTML = '❌ Gagal terhubung ke Apps Script API. Pastikan deployment disetel ke <b>Anyone (Siapa saja)</b>. Detail: ' + err.message;
+        tambahPelaksana();
+        tambahPelaksana();
+      });
+  };
 
   function updatePreviewNomor() {
     const noSpt = document.getElementById('noUrutSpt').value || '___';
@@ -258,20 +542,20 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxqb-b577LRpJBArpoodCVF
     div.className = 'pelaksana-box';
     div.id = 'slot_' + idxSlot;
     div.innerHTML = `
-      <div class="d-flex justify-content-between align-items-center mb-1">
-        <span class="fw-bold text-primary small">Penerima Tugas ke-${idxSlot}</span>
-        ${idxSlot > 1 ? `<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="hapusSlot(${idxSlot})">Hapus</button>` : ''}
+      <div class="pelaksana-head">
+        <span>Penerima Tugas ke-${idxSlot}</span>
+        ${idxSlot > 1 ? `<button type="button" class="btn btn-danger-sm" onclick="hapusSlot(${idxSlot})">Hapus</button>` : ''}
       </div>
-      <div class="row g-2 align-items-center">
-        <div class="col-md-12">
-          <select class="form-select form-select-sm" id="select_p_${idxSlot}" onchange="pilihPegawaiSlot(${idxSlot}, this.value)">
-            ${optionsHtml}
-          </select>
+      <div class="grid" style="gap:8px;">
+        <select id="select_p_${idxSlot}" onchange="pilihPegawaiSlot(${idxSlot}, this.value)">
+          ${optionsHtml}
+        </select>
+        <div class="grid grid-pegawai">
+          <input type="text" id="p_nama_${idxSlot}" placeholder="Nama" readonly>
+          <input type="text" id="p_nip_${idxSlot}" placeholder="NIP" readonly>
+          <input type="text" id="p_pangkat_${idxSlot}" placeholder="Pangkat/Gol" readonly>
+          <input type="text" id="p_jabatan_${idxSlot}" placeholder="Jabatan" readonly>
         </div>
-        <div class="col-md-4"><input type="text" class="form-control form-control-sm bg-light" id="p_nama_${idxSlot}" placeholder="Nama" readonly></div>
-        <div class="col-md-3"><input type="text" class="form-control form-control-sm bg-light" id="p_nip_${idxSlot}" placeholder="NIP" readonly></div>
-        <div class="col-md-3"><input type="text" class="form-control form-control-sm bg-light" id="p_pangkat_${idxSlot}" placeholder="Pangkat/Gol" readonly></div>
-        <div class="col-md-2"><input type="text" class="form-control form-control-sm bg-light" id="p_jabatan_${idxSlot}" placeholder="Jabatan" readonly></div>
       </div>
     `;
     container.appendChild(div);
@@ -315,35 +599,39 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxqb-b577LRpJBArpoodCVF
     }
 
     document.getElementById('loadingOverlay').style.display = 'flex';
-    document.getElementById('resultBox').classList.add('d-none');
+    document.getElementById('resultBox').style.display = 'none';
+    document.getElementById('errorBox').style.display = 'none';
 
     const formData = Object.fromEntries(new FormData(e.target).entries());
     formData.pelaksanaList = pelaksanaList;
 
-    google.script.run
-      fetch(API_URL, {
-  method: 'POST',
-  // Wajib gunakan text/plain agar tidak diblokir CORS oleh browser
-  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-  body: JSON.stringify(formData)
-})
-  .then(res => res.json())
-  .then(res => {
-    document.getElementById('loadingOverlay').style.display = 'none';
-    if (res.status === 'error') {
-      alert('Error: ' + res.message);
-      return;
-    }
-    document.getElementById('infoHalaman').innerHTML =
-      `SPPD & LPD dibuat atas nama <b>${res.pemegangSppd}</b> (SPPD Hal 1 s.d. Hal ${res.jumlahHalamanSppd}).<br>Titik-titik pada SPPD Hal 2–${res.jumlahHalamanSppd} dibiarkan kosong & siap tanda tangan basah.`;
-    document.getElementById('btnPdf').href = res.pdfUrl;
-    document.getElementById('btnExcel').href = res.excelUrl;
-    document.getElementById('resultBox').classList.remove('d-none');
-  })
-  .catch(err => {
-    document.getElementById('loadingOverlay').style.display = 'none';
-    alert('Koneksi gagal: ' + err.message);
-  });
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(formData)
+    })
+      .then(res => res.json())
+      .then(res => {
+        document.getElementById('loadingOverlay').style.display = 'none';
+        if (res.status === 'error') {
+          const errEl = document.getElementById('errorBox');
+          errEl.textContent = '❌ Error: ' + res.message;
+          errEl.style.display = 'block';
+          return;
+        }
+        document.getElementById('infoHalaman').innerHTML =
+          `SPPD & LPD dibuat atas nama <b>${res.pemegangSppd}</b> (SPPD Hal 1 s.d. Hal ${res.jumlahHalamanSppd}).<br>Titik-titik pada SPPD Hal 2–${res.jumlahHalamanSppd} dibiarkan kosong & siap tanda tangan basah.`;
+        document.getElementById('btnPdf').href = res.pdfUrl;
+        document.getElementById('btnExcel').href = res.excelUrl;
+        document.getElementById('resultBox').style.display = 'block';
+      })
+      .catch(err => {
+        document.getElementById('loadingOverlay').style.display = 'none';
+        const errEl = document.getElementById('errorBox');
+        errEl.textContent = '❌ Koneksi gagal: ' + err.message;
+        errEl.style.display = 'block';
+      });
+  }
 </script>
 </body>
 </html>
