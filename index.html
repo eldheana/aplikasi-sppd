@@ -333,13 +333,11 @@
         </div>
         <div id="containerPelaksana"></div>
 
+        <!-- DROPDOWN DINAMIS MENYESUAIKAN JUMLAH PENERIMA TUGAS -->
         <div class="highlight-box grid grid-2">
           <div>
             <label style="color:var(--primary);">Siapa yang Dicetak di SPPD & LPD?</label>
-            <select name="pilihPemegangSppd" id="pilihPemegangSppd">
-              <option value="0">Penerima Tugas ke-1 (seperti 22 KASEK)</option>
-              <option value="1">Penerima Tugas ke-2 (seperti 23 B BOS)</option>
-            </select>
+            <select name="pilihPemegangSppd" id="pilihPemegangSppd"></select>
           </div>
           <div>
             <label style="color:var(--primary);">Tampilkan Nama Lain di Pengikut?</label>
@@ -350,18 +348,13 @@
           </div>
         </div>
 
-        <!-- 3. PEJABAT PEMBERI TUGAS -->
-        <div class="section-title">3. Pejabat Pemberi Tugas</div>
-        <div class="grid" style="gap:8px;">
-          <select id="selectKepsek" onchange="isiKepsek(this.value)">
-            <option value="">-- Default: Kepala Sekolah (atau pilih dari DATA_PEGAWAI) --</option>
-          </select>
-          <div class="grid grid-pegawai">
-            <input type="text" id="kepsekNama" name="kepsekNama" value="Seingo Gollu, S.Pd" placeholder="Nama" required>
-            <input type="text" id="kepsekNip" name="kepsekNip" value="19680708 199702 1 003" placeholder="NIP" required>
-            <input type="text" id="kepsekPangkat" name="kepsekPangkat" value="Pembina Tk. I / IV b" placeholder="Pangkat/Gol" required>
-            <input type="text" id="kepsekJabatan" name="kepsekJabatan" value="Kepala Sekolah" placeholder="Jabatan" required>
-          </div>
+        <!-- 3. PEJABAT PEMBERI TUGAS (DEFAULT KEPALA SEKOLAH) -->
+        <div class="section-title">3. Pejabat Pemberi Tugas (Default Kepala Sekolah)</div>
+        <div class="grid grid-pegawai">
+          <input type="text" id="kepsekNama" name="kepsekNama" value="Seingo Gollu, S.Pd" placeholder="Nama" readonly>
+          <input type="text" id="kepsekNip" name="kepsekNip" value="19680708 199702 1 003" placeholder="NIP" readonly>
+          <input type="text" id="kepsekPangkat" name="kepsekPangkat" value="Pembina Tk. I / IV b" placeholder="Pangkat/Gol" readonly>
+          <input type="text" id="kepsekJabatan" name="kepsekJabatan" value="Kepala Sekolah" placeholder="Jabatan" readonly>
         </div>
 
         <!-- 4. RINCIAN KEGIATAN -->
@@ -468,13 +461,6 @@
       .then(json => {
         if (json.status === 'success' && Array.isArray(json.data)) {
           daftarPegawai = json.data;
-          const selKepsek = document.getElementById('selectKepsek');
-          daftarPegawai.forEach((p, idx) => {
-            const opt = document.createElement('option');
-            opt.value = idx;
-            opt.textContent = p.nama + ' (' + p.jabatan + ')';
-            selKepsek.appendChild(opt);
-          });
           statusEl.className = 'status-bar status-ok';
           statusEl.innerHTML = `✅ Terhubung ke Spreadsheet! <b>${daftarPegawai.length}</b> data pegawai berhasil dimuat.`;
         } else {
@@ -510,13 +496,29 @@
     document.getElementById('previewTglKembali').value = d.getDate() + ' ' + bulanIndo[d.getMonth()] + ' ' + d.getFullYear();
   }
 
-  function isiKepsek(idx) {
-    if (idx === '') return;
-    const p = daftarPegawai[idx];
-    document.getElementById('kepsekNama').value = p.nama;
-    document.getElementById('kepsekNip').value = p.nip;
-    document.getElementById('kepsekPangkat').value = p.pangkat;
-    document.getElementById('kepsekJabatan').value = p.jabatan;
+  // Otomatis menyesuaikan dropdown "Siapa yang Dicetak di SPPD & LPD?" sesuai jumlah & nama penerima tugas
+  function updateDropdownPemegangSppd() {
+    const selPemegang = document.getElementById('pilihPemegangSppd');
+    const nilaiLama = selPemegang.value;
+    selPemegang.innerHTML = '';
+
+    const boxes = document.querySelectorAll('#containerPelaksana .pelaksana-box');
+    boxes.forEach((box, urutan) => {
+      const slotId = box.id.replace('slot_', '');
+      const namaInput = document.getElementById('p_nama_' + slotId);
+      const namaPegawai = namaInput && namaInput.value.trim() ? namaInput.value.trim() : '';
+
+      const opt = document.createElement('option');
+      opt.value = urutan;
+      opt.textContent = namaPegawai
+        ? `Penerima Tugas ke-${urutan + 1} (${namaPegawai})`
+        : `Penerima Tugas ke-${urutan + 1}`;
+      selPemegang.appendChild(opt);
+    });
+
+    if (nilaiLama !== '' && parseInt(nilaiLama, 10) < boxes.length) {
+      selPemegang.value = nilaiLama;
+    }
   }
 
   function tambahPelaksana() {
@@ -551,41 +553,19 @@
       </div>
     `;
     container.appendChild(div);
+    updateDropdownPemegangSppd();
   }
 
   function hapusSlot(id) {
     const el = document.getElementById('slot_' + id);
     if (el) el.remove();
+    updateDropdownPemegangSppd();
   }
 
   function pilihPegawaiSlot(slotId, idxPegawai) {
-    // Otomatis menyesuaikan dropdown "Siapa yang Dicetak di SPPD & LPD?" sesuai jumlah penerima tugas
-  function updateDropdownPemegangSppd() {
-    const selPemegang = document.getElementById('pilihPemegangSppd');
-    const nilaiLama = selPemegang.value;
-    selPemegang.innerHTML = '';
-
-    const boxes = document.querySelectorAll('#containerPelaksana .pelaksana-box');
-    boxes.forEach((box, urutan) => {
-      const slotId = box.id.replace('slot_', '');
-      const namaInput = document.getElementById('p_nama_' + slotId);
-      const namaPegawai = namaInput && namaInput.value.trim() ? namaInput.value.trim() : '';
-
-      const opt = document.createElement('option');
-      opt.value = urutan; // 0 = orang ke-1, 1 = orang ke-2, dst. sesuai yang dikirim ke Apps Script
-      opt.textContent = namaPegawai
-        ? `Penerima Tugas ke-${urutan + 1} (${namaPegawai})`
-        : `Penerima Tugas ke-${urutan + 1}`;
-      selPemegang.appendChild(opt);
-    });
-
-    // Pertahankan pilihan sebelumnya jika masih tersedia
-    if (nilaiLama && parseInt(nilaiLama, 10) < boxes.length) {
-      selPemegang.value = nilaiLama;
-    }
-  }
     if (idxPegawai === '') {
       ['nama','nip','pangkat','jabatan'].forEach(f => document.getElementById(`p_${f}_${slotId}`).value = '');
+      updateDropdownPemegangSppd();
       return;
     }
     const p = daftarPegawai[idxPegawai];
@@ -593,6 +573,7 @@
     document.getElementById('p_nip_' + slotId).value = p.nip;
     document.getElementById('p_pangkat_' + slotId).value = p.pangkat;
     document.getElementById('p_jabatan_' + slotId).value = p.jabatan;
+    updateDropdownPemegangSppd();
   }
 
   function submitForm(e) {
