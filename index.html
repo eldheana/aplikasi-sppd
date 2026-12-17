@@ -329,16 +329,9 @@
         <!-- 2. PENERIMA TUGAS -->
         <div class="section-title">
           <span>2. Penerima Tugas / Guru (Pilih dari Dropdown)</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline" onclick="bukaModalPegawai()">+ Pegawai Baru</button>
-            <button type="button" class="btn btn-outline" onclick="tambahPelaksana()">+ Tambah Orang</button>
-          </div>
+          <button type="button" class="btn btn-outline" onclick="tambahPelaksana()">+ Tambah Orang</button>
         </div>
-
-        <!-- BARIS YANG TADI HILANG — WAJIB ADA -->
         <div id="containerPelaksana"></div>
-
-        <div class="highlight-box grid grid-2">
 
         <div class="highlight-box grid grid-2">
           <div>
@@ -469,13 +462,6 @@
     updateInfoTanggal();
 
     const statusEl = document.getElementById('statusPegawai');
-
-    if (!API_URL || API_URL.includes('TEMPEL_URL')) {
-      statusEl.innerHTML = '⚠️ <b>API_URL belum diisi!</b> Tempelkan URL Web App Apps Script Anda (berakhiran <code>/exec</code>) di dalam kode <code>index.html</code>.';
-      tambahPelaksana();
-      tambahPelaksana();
-      return;
-    }
 
     fetch(API_URL + '?action=getPegawai')
       .then(res => res.json())
@@ -638,125 +624,6 @@
         errEl.style.display = 'block';
       });
   }
-  function bukaModalPegawai() {
-    document.getElementById('msgModalPegawai').textContent = '';
-    document.getElementById('modalPegawai').style.display = 'flex';
-  }
-
-  function tutupModalPegawai() {
-    document.getElementById('modalPegawai').style.display = 'none';
-  }
-
-  function refreshSemuaDropdownPegawai() {
-    // 1. Refresh dropdown Pejabat Pemberi Tugas
-    const selKepsek = document.getElementById('selectKepsek');
-    const valKepsek = selKepsek.value;
-    selKepsek.innerHTML = '<option value="">-- Default: Kepala Sekolah (atau pilih dari DATA_PEGAWAI) --</option>';
-    daftarPegawai.forEach((p, idx) => {
-      const opt = document.createElement('option');
-      opt.value = idx;
-      opt.textContent = p.nama + ' (' + p.jabatan + ')';
-      selKepsek.appendChild(opt);
-    });
-    selKepsek.value = valKepsek;
-
-    // 2. Refresh seluruh dropdown Penerima Tugas yang sedang terbuka
-    for (let i = 1; i <= jumlahSlot; i++) {
-      const sel = document.getElementById('select_p_' + i);
-      if (!sel) continue;
-      const oldVal = sel.value;
-      let optionsHtml = '<option value="">-- Pilih Nama dari DATA_PEGAWAI --</option>';
-      daftarPegawai.forEach((p, idx) => {
-        optionsHtml += `<option value="${idx}">${p.nama} — ${p.jabatan}</option>`;
-      });
-      sel.innerHTML = optionsHtml;
-      sel.value = oldVal;
-    }
-  }
-
-  function simpanPegawaiBaru() {
-    const nama = document.getElementById('newPegNama').value.trim();
-    const nip = document.getElementById('newPegNip').value.trim() || '-';
-    const pangkat = document.getElementById('newPegPangkat').value.trim() || '-';
-    const jabatan = document.getElementById('newPegJabatan').value.trim() || '-';
-    const msgEl = document.getElementById('msgModalPegawai');
-    const btn = document.getElementById('btnSimpanPegawai');
-
-    if (!nama) {
-      msgEl.innerHTML = '<span style="color:#b91c1c;">⚠️ Nama lengkap wajib diisi.</span>';
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = 'Menyimpan...';
-    msgEl.innerHTML = '<span style="color:#475569;">⏳ Mengirim ke Spreadsheet...</span>';
-
-    fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: 'tambahPegawai',
-        data: { nama, nip, pangkat, jabatan }
-      })
-    })
-      .then(res => res.json())
-      .then(res => {
-        btn.disabled = false;
-        btn.textContent = '💾 Simpan Pegawai';
-        if (res.status === 'success') {
-          daftarPegawai = res.data;
-          refreshSemuaDropdownPegawai();
-          const statusEl = document.getElementById('statusPegawai');
-          statusEl.className = 'status-bar status-ok';
-          statusEl.innerHTML = `✅ Terhubung ke Spreadsheet! <b>${daftarPegawai.length}</b> data pegawai berhasil dimuat.`;
-
-          ['newPegNama', 'newPegNip', 'newPegPangkat', 'newPegJabatan'].forEach(id => document.getElementById(id).value = '');
-          msgEl.innerHTML = `<span style="color:#166534;">✅ ${res.message}</span>`;
-          setTimeout(tutupModalPegawai, 900);
-        } else {
-          msgEl.innerHTML = `<span style="color:#b91c1c;">❌ ${res.message}</span>`;
-        }
-      })
-      .catch(err => {
-        btn.disabled = false;
-        btn.textContent = '💾 Simpan Pegawai';
-        msgEl.innerHTML = `<span style="color:#b91c1c;">❌ Koneksi gagal: ${err.message}</span>`;
-      });
-  }
 </script>
-  <!-- MODAL TAMBAH PEGAWAI BARU -->
-<div id="modalPegawai" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9998; align-items:center; justify-content:center; padding:16px;">
-  <div class="card" style="width:100%; max-width:460px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
-    <div class="card-header" style="padding:14px 18px;">
-      <h1 style="font-size:1rem;">➕ Tambah Data Pegawai Baru</h1>
-      <button type="button" onclick="tutupModalPegawai()" style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">&times;</button>
-    </div>
-    <div class="card-body" style="padding:18px;">
-      <div class="grid" style="gap:10px;">
-        <div>
-          <label>Nama Lengkap (Beserta Gelar)</label>
-          <input type="text" id="newPegNama" placeholder="Contoh: Maria Magdalena, S.Pd">
-        </div>
-        <div>
-          <label>NIP</label>
-          <input type="text" id="newPegNip" placeholder="Contoh: 19900101 202012 2 001 atau -">
-        </div>
-        <div>
-          <label>Pangkat / Golongan</label>
-          <input type="text" id="newPegPangkat" placeholder="Contoh: Penata Muda / IX">
-        </div>
-        <div>
-          <label>Jabatan</label>
-          <input type="text" id="newPegJabatan" placeholder="Contoh: Guru">
-        </div>
-      </div>
-      <div id="msgModalPegawai" style="margin-top:10px; font-size:0.84rem;"></div>
-      <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="tutupModalPegawai()">Batal</button>
-        <button type="button" class="btn btn-primary" id="btnSimpanPegawai" style="flex:2; margin-top:0; padding:10px;" onclick="simpanPegawaiBaru()">💾 Simpan Pegawai</button>
-      </div>
-    </div>
-  </div>
-</div>
 </body>
 </html>
