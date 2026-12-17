@@ -559,6 +559,31 @@
   }
 
   function pilihPegawaiSlot(slotId, idxPegawai) {
+    // Otomatis menyesuaikan dropdown "Siapa yang Dicetak di SPPD & LPD?" sesuai jumlah penerima tugas
+  function updateDropdownPemegangSppd() {
+    const selPemegang = document.getElementById('pilihPemegangSppd');
+    const nilaiLama = selPemegang.value;
+    selPemegang.innerHTML = '';
+
+    const boxes = document.querySelectorAll('#containerPelaksana .pelaksana-box');
+    boxes.forEach((box, urutan) => {
+      const slotId = box.id.replace('slot_', '');
+      const namaInput = document.getElementById('p_nama_' + slotId);
+      const namaPegawai = namaInput && namaInput.value.trim() ? namaInput.value.trim() : '';
+
+      const opt = document.createElement('option');
+      opt.value = urutan; // 0 = orang ke-1, 1 = orang ke-2, dst. sesuai yang dikirim ke Apps Script
+      opt.textContent = namaPegawai
+        ? `Penerima Tugas ke-${urutan + 1} (${namaPegawai})`
+        : `Penerima Tugas ke-${urutan + 1}`;
+      selPemegang.appendChild(opt);
+    });
+
+    // Pertahankan pilihan sebelumnya jika masih tersedia
+    if (nilaiLama && parseInt(nilaiLama, 10) < boxes.length) {
+      selPemegang.value = nilaiLama;
+    }
+  }
     if (idxPegawai === '') {
       ['nama','nip','pangkat','jabatan'].forEach(f => document.getElementById(`p_${f}_${slotId}`).value = '');
       return;
